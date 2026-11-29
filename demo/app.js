@@ -441,9 +441,9 @@ function viewSummary() {
 const kidTitles = {home:'嗨，小安', pay:'付款', dream:'夢想', task:'我的任務', school:'學堂', wallet:'日常錢包'};
 function viewKid(d) {
   const s = state;
-  if (s.grown) return `<div class="ph"><div class="scr">${kidGrown()}
+  if (s.grown) return `<div class="ph kid-theme"><div class="scr">${kidGrown()}
     ${s.kidToast ? `<div class="toast" role="status">${ic('bell')}<span>${esc(s.kidToast)}</span></div>` : ''}</div></div>`;
-  if (s.setup) return `<div class="ph"><div class="scr">
+  if (s.setup) return `<div class="ph kid-theme"><div class="scr">
     <div class="top"><div class="col"><span class="app-n">MMA KIDS｜初次設定</span><span class="ttl">${s.setup === 'kid' ? '分配我的零用錢' : '嗨，小安'}</span></div><div class="avatar">安</div></div>
     ${kidSetup()}
     ${s.kidToast ? `<div class="toast" role="status">${ic('bell')}<span>${esc(s.kidToast)}</span></div>` : ''}
@@ -451,7 +451,7 @@ function viewKid(d) {
   const v = s.kidView;
   const views = {home:kidHome, pay:kidPay, dream:kidDream, task:kidTask, school:kidSchool, wallet:kidWallet};
   const tab = (id, label, icon) => `<button class="tab ${v === id || (id === 'home' && v === 'pay') ? 'on' : ''}" data-act="kv" data-arg="${id}">${ic(icon)}${label}</button>`;
-  return `<div class="ph"><div class="scr">
+  return `<div class="ph kid-theme"><div class="scr">
     <div class="top"><div class="row" style="gap:10px">
         ${v === 'pay' ? `<button class="iconbtn" aria-label="回首頁" data-act="kv" data-arg="home">${ic('back')}</button>` : ''}
         <div class="col"><span class="app-n">MMA KIDS｜週五</span><span class="ttl">${kidTitles[v]}</span></div></div>
@@ -487,7 +487,7 @@ function kidHome(d) {
           <button class="btn b-line" style="min-height:40px;font-size:13px" data-act="openDeposit" data-arg="gift">自己決定</button>
           <button class="btn b-gray" style="min-height:40px;font-size:13px" data-act="bigSkip">先不要</button>
         </div></div>` : ''}
-    ${s.cardFrozen ? `<div class="banner warn">${ic('lock')}<span>卡片已暫停使用・請媽媽聯絡永豐銀行客服確認及處理</span></div>` : ''}
+    ${s.cardFrozen ? `<div class="banner warn">${ic('lock')}<span>卡片已暫停・媽媽正在處理，新卡補發中；手機付款碼照常可以用</span></div>` : ''}
     ${moneyPie(d)}
     <div class="row sb" style="padding:0 4px"><span class="sm">可以用的錢（需要＋想要）</span><b class="t-green" style="font-size:20px">$${fmt(bal())}</b></div>
     ${al && !s.allowance.paused ? `<span class="xs" style="padding:0 4px;margin-top:-8px">每${s.allowance.day} ${s.allowance.time} 零用錢入帳</span>` : ''}
@@ -1081,10 +1081,11 @@ function todoList(d) {
   const two = (b1, b2) => `<div class="grid2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${b1}${b2}</div>`;
   const sbtn = (cls, act, arg, label) => `<button class="btn ${cls}" style="min-height:40px;font-size:13px" data-act="${act}" data-arg="${arg}">${label}</button>`;
   if (s.cardFrozen) out.push(`<div class="todo blue"><span class="ttl2">${ic('lock', 'width:16px;height:16px;display:inline;vertical-align:-3px')} 小安的卡片暫停中</span>
-    <span class="sm" style="line-height:1.6">卡片已暫停使用。請媽媽立即聯絡永豐銀行客服，確認可疑交易並進一步處理。</span></div>`);
+    <span class="sm" style="line-height:1.6">已通報永豐並補發新卡（約 7 個工作天）。手機付款碼照常可用。</span>
+    ${sbtn('b-line', 'cardRestore', '', '新卡已收到，恢復使用')}</div>`);
   s.alerts.forEach(a => out.push(`<div class="todo red"><span class="ttl2" style="color:#8E2A33">${ic('shieldAlert', 'width:16px;height:16px;display:inline;vertical-align:-3px')} ${a.title}</span><span class="sm" style="line-height:1.6;color:#3F4753">${a.text}</span>
     ${a.kind === 'card' ? `${two(sbtn('b-line', 'cardMine', a.id, '是小安本人刷的'), sbtn('b-pink', 'cardNotMine', a.id, '不是，停卡通報'))}
-        <span class="xs">這筆已被系統攔下，沒有扣款；若非本人交易，請聯絡銀行處理。</span>`
+        <span class="xs">這筆已被擋下，沒有扣款。停卡後會補發新卡，手機付款碼照常可用。</span>`
     : a.kind === 'susp' ? `${two(sbtn('b-pink', 'callKid', '', '打電話給小安'), sbtn('b-line', 'suspReport', a.id, '通報永豐客服'))}
         ${s.payLocked ? `<button class="link" style="align-self:flex-start;padding:0" data-act="suspSafe" data-arg="${a.id}">確認安全，解除付款碼鎖定</button>` : ''}`
     : a.kind === 'help' ? `<div class="grid2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button class="btn b-pink" style="min-height:40px;font-size:13px" data-act="callKid">打電話給小安</button><button class="btn b-line" style="min-height:40px;font-size:13px" data-act="ackAlert" data-arg="${a.id}">聯繫永豐客服</button></div>${s.frozen ? '<button class="link" style="align-self:flex-start;padding:0" data-act="unfreeze">解除轉帳暫停</button>' : ''}`
@@ -1751,9 +1752,9 @@ const ACT = {
   cardMine(id) { ACT.ackAlert(id); addFeed('security', '媽媽確認可疑刷卡為小安本人'); toast('par', '已標記為本人。這筆仍未扣款，要買的話請先調整上限'); toast('kid', '媽媽確認了那筆刷卡，有問題記得先問爸媽'); },
   cardNotMine(id) {
     ACT.ackAlert(id); state.cardFrozen = true;
-    addFeed('security', '媽媽回報可疑刷卡非本人：卡片已暫停，請立即聯絡永豐銀行客服確認及處理');
-    toast('par', '卡片已暫停，請立即聯絡永豐銀行客服確認可疑交易');
-    toast('kid', '卡片已暫停，媽媽會聯絡銀行協助處理');
+    addFeed('security', '媽媽回報可疑刷卡非本人：卡片已暫停並通報永豐，補發新卡');
+    toast('par', '卡片已暫停並通報永豐，新卡約 7 個工作天寄出');
+    toast('kid', '卡片先暫停了，手機付款碼照常可以用');
   },
 
   // 示範選單
@@ -1767,6 +1768,7 @@ const ACT = {
     ACT[act](a);
     render();
   },
+  cardRestore() { state.cardFrozen = false; addFeed('security', '小安的新卡已開卡，恢復使用'); toast('kid', '新卡開好了，可以照常刷卡'); toast('par', '已恢復小安的卡片'); },
 
   // 長期
   trustDetail() { toast('par', '（示範）信託明細：每月投入紀錄與給付條件'); },
